@@ -1,3 +1,4 @@
+
 i would like to create a platform form students to discuss called 'letsdiscusstogether.com'.
 i would like to build the following pages.
 index.html[the landing page
@@ -29,4 +30,7 @@ the feed structure should be like thet of x.com[mobile]with a question[optional 
 on the top of the question there should be simple details of the poster or none if the user hasnt filled them in the profiles. and under every bottomof the question there should be a share button that opens social networking platforns and a button of discussionroom. 
 on the lower tab of the screen, there should be 'papers' linking to papers.html and a plus button linking to add-question.html and a profile icon linking to profile.html.
 there should be use of cookies.
-3. 
+3. ADD QUESTION.HTML
+FOR a question, the user should first select the subject to which the question belongs and the class. there should be an addition o a picture[optional] and text question[ optional when a pcture is used].
+and the post button.
+4.
