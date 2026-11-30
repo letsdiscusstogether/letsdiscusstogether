@@ -20,4 +20,13 @@ after login and register buttons, there should be a description of what the plat
 and to ease access, a pop up should apper requesting a user to add the wedsite to home screen.
 
 2. FEED.HTML
-the feed.html should possess
+the feed.html should possess website name in the top bar, followed by selection buttons of filtering class and subject and the initial should be default.
+the classes and subjects should be fetched from the database and thus determined by the admin in the admin portal or supabase database.
+the user selections should be saved in the database and on login again, the feed should be determined by the saved selections.
+the feed should be determined by an algorithm depending on new feed, most interacted with questions just kike tiktok.
+there should be a loading of 10 feed progressively dependingon scrolling[ loading only whatson the screen to minimise browser weight and enhence speed]
+the feed structure should be like thet of x.com[mobile]with a question[optional if the user uses a picture] or a picture[optional if one uses wouds] ar one can use both.
+on the top of the question there should be simple details of the poster or none if the user hasnt filled them in the profiles. and under every bottomof the question there should be a share button that opens social networking platforns and a button of discussionroom. 
+on the lower tab of the screen, there should be 'papers' linking to papers.html and a plus button linking to add-question.html and a profile icon linking to profile.html.
+there should be use of cookies.
+3. 
