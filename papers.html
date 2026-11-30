@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0f172a" />
+<title>Papers — Lets Discuss Together</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #0b1220;
+    --bg-2: #121a2b;
+    --card: #172236;
+    --primary: #3b82f6;
+    --primary-2: #2563eb;
+    --text: #e6edf7;
+    --muted: #93a4bd;
+    --border: #22304a;
+    --danger: #ef4444;
+    --success: #10b981;
+  }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 90px;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* TOP BAR */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(11,18,32,.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+  }
+  .topbar-row1 {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .back-btn, .icon-btn {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--bg-2); border: 1px solid var(--border);
+    color: var(--text); font-size: 18px;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .topbar h1 { font-size: 17px; font-weight: 800; flex: 1; letter-spacing: -.3px; }
+
+  .filters {
+    display: flex; gap: 8px; margin-top: 10px; overflow-x: auto;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .filter-chip {
+    flex: 0 0 auto;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text); font-size: 13.5px; font-weight: 600;
+    white-space: nowrap;
+  }
+  .filter-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .filter-chip::after { content: "▾"; font-size: 10px; opacity: .7; }
+
+  /* CONTENT */
+  .content { max-width: 720px; margin: 0 auto; padding: 14px 12px 40px; }
+
+  .paper-grid {
+    display: grid; gap: 12px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 560px) {
+    .paper-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .paper-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+    animation: fadeIn .2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .paper-head {
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .paper-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    display: grid; place-items: center;
+    font-size: 22px; flex-shrink: 0;
+    background: rgba(59,130,246,.15);
+  }
+  .paper-icon.pdf { background: rgba(239,68,68,.15); }
+  .paper-icon.doc { background: rgba(59,130,246,.15); }
+  .paper-icon.img { background: rgba(16,185,129,.15); }
+  .paper-meta { flex: 1; min-width: 0; }
+  .paper-title {
+    font-weight: 700; font-size: 15px;
+    line-height: 1.35;
+    overflow: hidden; display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .paper-sub {
+    color: var(--muted); font-size: 12px; margin-top: 3px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .paper-desc {
+    font-size: 13.5px; color: var(--muted); line-height: 1.45;
+    overflow: hidden; display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+
+  .paper-info {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    font-size: 12px; color: var(--muted);
+  }
+  .paper-info span { display: inline-flex; align-items: center; gap: 4px; }
+
+  .paper-actions {
+    display: flex; gap: 8px;
+    padding-top: 10px; border-top: 1px solid var(--border);
+  }
+  .btn-download {
+    flex: 1;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px;
+    background: var(--primary); color: #fff;
+    border: none; border-radius: 10px;
+    font-weight: 700; font-size: 13.5px;
+    transition: background .15s;
+  }
+  .btn-download:hover { background: var(--primary-2); }
+  .btn-download:disabled { opacity: .6; cursor: wait; }
+
+  /* empty state */
+  .empty {
+    padding: 60px 20px; text-align: center; color: var(--muted);
+  }
+  .empty .emoji { font-size: 48px; margin-bottom: 12px; }
+  .empty h3 { color: var(--text); font-size: 18px; margin-bottom: 6px; }
+
+  /* skeleton */
+  .skeleton {
+    background: linear-gradient(90deg, var(--bg-2) 0%, var(--card) 50%, var(--bg-2) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+    border-radius: 14px; height: 140px;
+  }
+  @keyframes shimmer { 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }
+
+  /* load more spinner */
+  #sentinel { height: 50px; display: grid; place-items: center; }
+  .spinner {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 3px solid var(--border); border-top-color: var(--primary);
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* FAB */
+  .fab {
+    position: fixed; right: 16px; bottom: 96px; z-index: 70;
+    width: 54px; height: 54px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #8b5cf6);
+    color: #fff; border: none;
+    display: grid; place-items: center; font-size: 26px;
+    box-shadow: 0 10px 24px rgba(59,130,246,.4);
+  }
+  .fab:active { transform: scale(.95); }
+
+  /* UPLOAD MODAL */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,.65);
+    display: none; align-items: flex-end;
+    padding: 12px;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 18px 18px 16px 16px;
+    width: 100%; max-width: 520px; margin: 0 auto;
+    padding: 18px;
+    max-height: 86vh; overflow-y: auto;
+    animation: slideUp .25s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .modal h3 {
+    font-size: 17px; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .modal h3 button { background: none; border: none; color: var(--muted); font-size: 24px; line-height: 1; }
+
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .5px; }
+  .field input, .field select, .field textarea {
+    width: 100%; background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text); padding: 11px 13px;
+    font-size: 14.5px; font-family: inherit; outline: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); }
+  .field textarea { resize: vertical; min-height: 70px; }
+
+  .file-drop {
+    border: 2px dashed var(--border);
+    border-radius: 12px; padding: 22px; text-align: center;
+    background: var(--card); cursor: pointer;
+    transition: border-color .15s;
+  }
+  .file-drop:hover, .file-drop.drag { border-color: var(--primary); }
+  .file-drop .emoji { font-size: 28px; margin-bottom: 6px; }
+  .file-drop p { font-size: 13.5px; color: var(--muted); }
+  .file-drop p b { color: var(--text); }
+  .file-drop small { display: block; margin-top: 4px; color: var(--muted); font-size: 11.5px; }
+
+  .file-selected {
+    display: none;
+    padding: 12px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px;
+    font-size: 13.5px;
+  }
+  .file-selected.show { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+  .file-selected .fname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .file-selected button { background: none; border: none; color: var(--danger); font-size: 20px; }
+
+  .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+  .modal-actions button {
+    flex: 1; padding: 13px; border-radius: 10px;
+    font-weight: 700; font-size: 14px; border: 1px solid transparent;
+  }
+  .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+
+  .modal-error {
+    color: var(--danger); font-size: 13px; margin-top: 8px; display: none;
+  }
+  .modal-error.show { display: block; }
+
+  /* BOTTOM TAB */
+  .bottom-tab {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    background: rgba(18,26,43,.98);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    display: flex; justify-content: space-around; align-items: center;
+    max-width: 640px; margin: 0 auto;
+  }
+  .tab {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    flex: 1; padding: 6px 0; color: var(--muted); font-size: 11px; font-weight: 600;
+  }
+  .tab .ic { font-size: 22px; line-height: 1; }
+  .tab.active { color: var(--primary); }
+  .tab.plus-btn { flex: 0 0 auto; }
+  .tab.plus-btn .ic {
+    width: 46px; height: 46px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--primary), #8b5cf6);
+    color: #fff; display: grid; place-items: center;
+    font-size: 26px; font-weight: 300;
+    box-shadow: 0 8px 20px rgba(59,130,246,.4);
+    margin-top: -12px;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+    background: #1e293b; color: #fff; padding: 10px 18px;
+    border-radius: 10px; font-size: 14px; z-index: 1000;
+    box-shadow: 0 8px 20px rgba(0,0,0,.4);
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== TOP BAR ========== -->
+<header class="topbar">
+  <div class="topbar-row1">
+    <button class="back-btn" onclick="location.href='feed.html'">←</button>
+    <h1>Papers Library</h1>
+    <button class="icon-btn" id="uploadBtn" title="Upload paper">⬆</button>
+  </div>
+  <div class="filters">
+    <button class="filter-chip active" id="chipClass">Class: All</button>
+    <button class="filter-chip active" id="chipSubject">Subject: All</button>
+  </div>
+</header>
+
+<!-- ========== CONTENT ========== -->
+<main class="content">
+  <div class="paper-grid" id="paperGrid">
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+  </div>
+  <div id="sentinel"><div class="spinner" id="spinner" style="display:none"></div></div>
+</main>
+
+<!-- ========== FAB ========== -->
+<button class="fab" id="fabUpload" title="Upload a paper">⬆</button>
+
+<!-- ========== BOTTOM TAB ========== -->
+<nav class="bottom-tab">
+  <a href="papers.html" class="tab active"><span class="ic">📚</span><span>Papers</span></a>
+  <a href="add-question.html" class="tab plus-btn" aria-label="Add question"><span class="ic">＋</span></a>
+  <a href="profile.html" class="tab"><span class="ic">👤</span><span>Profile</span></a>
+</nav>
+
+<!-- ========== FILTER MODAL ========== -->
+<div class="modal-backdrop" id="filterBackdrop">
+  <div class="modal" id="filterModal"></div>
+</div>
+
+<!-- ========== UPLOAD MODAL ========== -->
+<div class="modal-backdrop" id="uploadBackdrop">
+  <div class="modal">
+    <h3>Upload a Paper <button id="uploadClose">×</button></h3>
+
+    <div class="field">
+      <label for="upTitle">Title *</label>
+      <input type="text" id="upTitle" placeholder="e.g. Form 3 Maths End-of-Term 2023" maxlength="120" />
+    </div>
+
+    <div class="field">
+      <label for="upDesc">Description <span style="text-transform:none;color:var(--muted)">(optional)</span></label>
+      <textarea id="upDesc" placeholder="What's covered in this paper?" maxlength="400"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="upClass">Class *</label>
+      <select id="upClass"><option value="">— Select class —</option></select>
+    </div>
+
+    <div class="field">
+      <label for="upSubject">Subject *</label>
+      <select id="upSubject"><option value="">— Select subject —</option></select>
+    </div>
+
+    <div class="field">
+      <label>File * <span style="text-transform:none;color:var(--muted)">(PDF, DOC, DOCX, image — max 20MB)</span></label>
+      <div class="file-drop" id="fileDrop">
+        <div class="emoji">📄</div>
+        <p><b>Tap to choose a file</b></p>
+        <small>PDF, DOCX, DOC, PNG, JPG</small>
+      </div>
+      <input type="file" id="upFile" accept=".pdf,.doc,.docx,image/*" style="display:none" />
+      <div class="file-selected" id="fileSelected">
+        <span class="fname" id="fileName"></span>
+        <button type="button" id="removeFile">×</button>
+      </div>
+    </div>
+
+    <div class="modal-error" id="modalError"></div>
+
+    <div class="modal-actions">
+      <button class="btn-outline" id="cancelUpload" type="button">Cancel</button>
+      <button class="btn-primary" id="submitUpload" type="button">Upload</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SUPABASE ========== -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============================================================
+   SUPABASE
+   ============================================================ */
+const SUPABASE_URL = "https://gqpxnjttwsxlbzogbria.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcHhuanR0d3N4bGJ6b2dicmlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1OTc0MDYsImV4cCI6MjExMTE3MzQwNn0.erHEfORvQSXWKl6e8knkaPA7N5h2kQXmq-kl0hNXvos";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true }
+});
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const state = {
+  filterClassId: null,
+  filterSubjectId: null,
+  classes: [],
+  subjects: [],
+  page: 0,
+  pageSize: 10,
+  loading: false,
+  reachedEnd: false,
+  seenIds: new Set(),
+  observer: null
+};
+let currentUser = null;
+let currentProfile = null;
+let pendingFile = null;
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function escapeHtml(s) {
+  if (!s) return "";
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[c]));
+}
+function initials(n) {
+  if (!n) return "?";
+  const p = n.trim().split(/\s+/);
+  return ((p[0]?.[0]||"") + (p[1]?.[0]||"")).toUpperCase() || "?";
+}
+function timeAgo(iso) {
+  const s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s/60) + "m ago";
+  if (s < 86400) return Math.floor(s/3600) + "h ago";
+  if (s < 7*86400) return Math.floor(s/86400) + "d ago";
+  return new Date(iso).toLocaleDateString();
+}
+function fmtSize(bytes) {
+  if (!bytes) return "";
+  const u = ["B","KB","MB","GB"];
+  let i = 0, n = bytes;
+  while (n >= 1024 && i < u.length-1) { n /= 1024; i++; }
+  return `${n.toFixed(n >= 10 || i === 0 ? 0 : 1)} ${u[i]}`;
+}
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2400);
+}
+function fileIcon(name) {
+  const ext = (name.split(".").pop() || "").toLowerCase();
+  if (ext === "pdf") return { cls: "pdf", emoji: "📕" };
+  if (["doc","docx"].includes(ext)) return { cls: "doc", emoji: "📘" };
+  if (["png","jpg","jpeg","webp","gif"].includes(ext)) return { cls: "img", emoji: "🖼️" };
+  return { cls: "", emoji: "📄" };
+}
+
+/* ============================================================
+   AUTH
+   ============================================================ */
+async function initAuth() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session?.user) { location.replace("login.html"); throw 0; }
+  currentUser = session.user;
+  const { data: prof } = await sb.from("profiles").select("*").eq("id", currentUser.id).single();
+  currentProfile = prof;
+}
+
+/* ============================================================
+   LOAD OPTIONS
+   ============================================================ */
+async function loadOptions() {
+  const [c, s] = await Promise.all([
+    sb.from("classes").select("id,name").order("name"),
+    sb.from("subjects").select("id,name").order("name")
+  ]);
+  state.classes = c.data || [];
+  state.subjects = s.data || [];
+
+  // Upload modal selects
+  state.classes.forEach(cl => {
+    const o = document.createElement("option");
+    o.value = cl.id; o.textContent = cl.name;
+    $("#upClass").appendChild(o);
+  });
+  state.subjects.forEach(su => {
+    const o = document.createElement("option");
+    o.value = su.id; o.textContent = su.name;
+    $("#upSubject").appendChild(o);
+  });
+
+  // Preselect user's preferred class/subject for upload
+  if (currentProfile?.preferred_class_id) $("#upClass").value = currentProfile.preferred_class_id;
+  if (currentProfile?.preferred_subject_id) $("#upSubject").value = currentProfile.preferred_subject_id;
+}
+
+/* ============================================================
+   RENDER CARD
+   ============================================================ */
+function paperCard(p) {
+  const icon = fileIcon(p.file_name || "");
+  const cls = [p.classes?.name, p.subjects?.name].filter(Boolean).join(" · ") || "General";
+  const author = p.profiles?.full_name || "Anonymous";
+  const authorAvatar = p.profiles?.avatar_url
+    ? `<img src="${escapeHtml(p.profiles.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`
+    : initials(author);
+
+  return `
+    <div class="paper-card" data-id="${p.id}">
+      <div class="paper-head">
+        <div class="paper-icon ${icon.cls}">${icon.emoji}</div>
+        <div class="paper-meta">
+          <div class="paper-title">${escapeHtml(p.title)}</div>
+          <div class="paper-sub">${escapeHtml(cls)} · ${timeAgo(p.created_at)}</div>
+        </div>
+      </div>
+      ${p.description ? `<div class="paper-desc">${escapeHtml(p.description)}</div>` : ""}
+      <div class="paper-info">
+        <span title="Author">
+          <span style="width:16px;height:16px;border-radius:50%;display:inline-grid;place-items:center;font-size:9px;font-weight:800;color:#fff;background:linear-gradient(135deg,#3b82f6,#8b5cf6)">${authorAvatar}</span>
+          ${escapeHtml(author)}
+        </span>
+        <span>📦 ${fmtSize(p.file_size)}</span>
+        <span>⬇ ${p.download_count || 0}</span>
+      </div>
+      <div class="paper-actions">
+        <button class="btn-download" data-id="${p.id}" data-url="${escapeHtml(p.file_url)}" data-name="${escapeHtml(p.file_name)}">
+          ⬇ Download
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   LOAD PAPERS (paged)
+   ============================================================ */
+async function loadMore() {
+  if (state.loading || state.reachedEnd) return;
+  state.loading = true;
+  $("#spinner").style.display = "grid";
+
+  const from = state.page * state.pageSize;
+  const to = from + state.pageSize - 1;
+
+  let query = sb
+    .from("papers")
+    .select(`
+      id, user_id, title, description, file_url, file_name, file_size, download_count, created_at,
+      class_id, subject_id,
+      profiles:user_id ( full_name, avatar_url ),
+      classes:class_id ( name ),
+      subjects:subject_id ( name )
+    `)
+    .order("created_at", { ascending: false })
+    .range(from, to);
+
+  if (state.filterClassId) query = query.eq("class_id", state.filterClassId);
+  if (state.filterSubjectId) query = query.eq("subject_id", state.filterSubjectId);
+
+  const { data, error } = await query;
+  if (error) {
+    console.error(error);
+    $("#spinner").style.display = "none";
+    state.loading = false;
+    return;
+  }
+
+  const fresh = (data || []).filter(p => !state.seenIds.has(p.id));
+  fresh.forEach(p => state.seenIds.add(p.id));
+
+  if (fresh.length === 0) {
+    state.reachedEnd = true;
+    $("#spinner").style.display = "none";
+    if (state.page === 0) renderEmpty();
+    state.loading = false;
+    return;
+  }
+
+  if (state.page === 0) $("#paperGrid").innerHTML = "";
+  $("#paperGrid").insertAdjacentHTML("beforeend", fresh.map(paperCard).join(""));
+
+  state.page++;
+  if (fresh.length < state.pageSize) state.reachedEnd = true;
+
+  $("#spinner").style.display = "none";
+  state.loading = false;
+  if (!state.reachedEnd) armObserver();
+}
+
+function renderEmpty() {
+  $("#paperGrid").innerHTML = `
+    <div class="empty" style="grid-column:1/-1">
+      <div class="emoji">📚</div>
+      <h3>No papers yet</h3>
+      <p>Be the first to share a paper. Tap the upload button.</p>
+    </div>`;
+}
+
+function armObserver() {
+  if (state.observer) state.observer.disconnect();
+  state.observer = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) loadMore();
+  }, { rootMargin: "300px" });
+  state.observer.observe($("#sentinel"));
+}
+
+/* ============================================================
+   FILTERS
+   ============================================================ */
+const filterBackdrop = $("#filterBackdrop");
+const filterModal = $("#filterModal");
+
+function openFilterModal(type) {
+  const isClass = type === "class";
+  const list = isClass ? state.classes : state.subjects;
+  const currentId = isClass ? state.filterClassId : state.filterSubjectId;
+
+  filterModal.innerHTML = `
+    <h3>Filter by ${isClass ? "Class" : "Subject"} <button id="fClose">×</button></h3>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <button class="filter-item ${!currentId ? "active" : ""}" data-id="all"
+        style="padding:12px 14px;border-radius:10px;text-align:left;border:1px solid var(--border);background:${!currentId ? "var(--primary)" : "var(--card)"};color:${!currentId ? "#fff" : "var(--text)"};font-weight:600;font-size:14.5px">All</button>
+      ${list.map(item => `
+        <button class="filter-item ${currentId === item.id ? "active" : ""}" data-id="${item.id}"
+          style="padding:12px 14px;border-radius:10px;text-align:left;border:1px solid var(--border);background:${currentId === item.id ? "var(--primary)" : "var(--card)"};color:${currentId === item.id ? "#fff" : "var(--text)"};font-weight:600;font-size:14.5px">
+          ${escapeHtml(item.name)}
+        </button>`).join("")}
+    </div>
+  `;
+  filterBackdrop.classList.add("show");
+
+  filterModal.querySelector("#fClose").onclick = closeFilterModal;
+  filterModal.querySelectorAll(".filter-item").forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.id === "all" ? null : btn.dataset.id;
+      if (isClass) state.filterClassId = id;
+      else state.filterSubjectId = id;
+      syncPill(type);
+      closeFilterModal();
+      resetAndReload();
+    };
+  });
+}
+function closeFilterModal() { filterBackdrop.classList.remove("show"); }
+filterBackdrop.addEventListener("click", e => { if (e.target === filterBackdrop) closeFilterModal(); });
+
+function syncPill(type) {
+  if (type === "class") {
+    const name = state.filterClassId
+      ? state.classes.find(c => c.id === state.filterClassId)?.name || "All"
+      : "All";
+    $("#chipClass").textContent = `Class: ${name}`;
+    $("#chipClass").classList.toggle("active", !!state.filterClassId);
+  } else {
+    const name = state.filterSubjectId
+      ? state.subjects.find(s => s.id === state.filterSubjectId)?.name || "All"
+      : "All";
+    $("#chipSubject").textContent = `Subject: ${name}`;
+    $("#chipSubject").classList.toggle("active", !!state.filterSubjectId);
+  }
+}
+
+function resetAndReload() {
+  state.page = 0;
+  state.reachedEnd = false;
+  state.seenIds.clear();
+  if (state.observer) state.observer.disconnect();
+  $("#paperGrid").innerHTML = `<div class="skeleton"></div><div class="skeleton"></div>`;
+  loadMore();
+}
+
+$("#chipClass").addEventListener("click", () => openFilterModal("class"));
+$("#chipSubject").addEventListener("click", () => openFilterModal("subject"));
+
+/* ============================================================
+   DOWNLOAD
+   ============================================================ */
+$("#paperGrid").addEventListener("click", async (e) => {
+  const btn = e.target.closest(".btn-download");
+  if (!btn) return;
+  e.preventDefault();
+  const paperId = btn.dataset.id;
+  const url = btn.dataset.url;
+  const name = btn.dataset.name;
+
+  btn.disabled = true;
+  const original = btn.innerHTML;
+  btn.innerHTML = `<div class="spinner" style="width:14px;height:14px;border-width:2px;margin:0;border-color:rgba(255,255,255,.35);border-top-color:#fff"></div> Downloading…`;
+
+  try {
+    // For Supabase public bucket: force download via blob (cross-origin still allows fetch)
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("Download failed");
+    const blob = await res.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = blobUrl;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(blobUrl);
+
+    // increment count
+    const { data: cur } = await sb.from("papers").select("download_count").eq("id", paperId).single();
+    const newCount = (cur?.download_count || 0) + 1;
+    await sb.from("papers").update({ download_count: newCount }).eq("id", paperId);
+
+    btn.innerHTML = `✓ Downloaded`;
+    setTimeout(() => {
+      btn.innerHTML = original;
+      btn.disabled = false;
+    }, 1800);
+  } catch (err) {
+    console.error(err);
+    toast("Download failed — opening in new tab");
+    window.open(url, "_blank");
+    btn.innerHTML = original;
+    btn.disabled = false;
+  }
+});
+
+/* ============================================================
+   UPLOAD MODAL
+   ============================================================ */
+const uploadBackdrop = $("#uploadBackdrop");
+const uploadClose = $("#uploadClose");
+const cancelUpload = $("#cancelUpload");
+const submitUpload = $("#submitUpload");
+const upFile = $("#upFile");
+const fileDrop = $("#fileDrop");
+const fileSelected = $("#fileSelected");
+const fileName = $("#fileName");
+const modalError = $("#modalError");
+
+function openUploadModal() {
+  uploadBackdrop.classList.add("show");
+  resetUploadForm();
+}
+function closeUploadModal() { uploadBackdrop.classList.remove("show"); }
+function resetUploadForm() {
+  $("#upTitle").value = "";
+  $("#upDesc").value = "";
+  // keep class/subject as preselected
+  pendingFile = null;
+  upFile.value = "";
+  fileSelected.classList.remove("show");
+  fileDrop.style.display = "block";
+  modalError.classList.remove("show");
+  submitUpload.disabled = false;
+  submitUpload.textContent = "Upload";
+}
+
+$("#uploadBtn").addEventListener("click", openUploadModal);
+$("#fabUpload").addEventListener("click", openUploadModal);
+uploadClose.addEventListener("click", closeUploadModal);
+cancelUpload.addEventListener("click", closeUploadModal);
+uploadBackdrop.addEventListener("click", e => { if (e.target === uploadBackdrop) closeUploadModal(); });
+
+fileDrop.addEventListener("click", () => upFile.click());
+fileDrop.addEventListener("dragover", e => { e.preventDefault(); fileDrop.classList.add("drag"); });
+fileDrop.addEventListener("dragleave", () => fileDrop.classList.remove("drag"));
+fileDrop.addEventListener("drop", e => {
+  e.preventDefault();
+  fileDrop.classList.remove("drag");
+  if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+upFile.addEventListener("change", () => { if (upFile.files[0]) handleFile(upFile.files[0]); });
+$("#removeFile").addEventListener("click", () => {
+  pendingFile = null;
+  upFile.value = "";
+  fileSelected.classList.remove("show");
+  fileDrop.style.display = "block";
+});
+
+function handleFile(f) {
+  modalError.classList.remove("show");
+  const allowed = ["pdf","doc","docx","png","jpg","jpeg","webp"];
+  const ext = (f.name.split(".").pop() || "").toLowerCase();
+  if (!allowed.includes(ext)) {
+    showModalError("Unsupported file type. Use PDF, DOC, DOCX, or image.");
+    return;
+  }
+  if (f.size > 20 * 1024 * 1024) {
+    showModalError("File too large. Max 20MB.");
+    return;
+  }
+  pendingFile = f;
+  fileName.textContent = `${f.name} · ${fmtSize(f.size)}`;
+  fileDrop.style.display = "none";
+  fileSelected.classList.add("show");
+}
+
+function showModalError(msg) {
+  modalError.textContent = msg;
+  modalError.classList.add("show");
+}
+
+submitUpload.addEventListener("click", async () => {
+  modalError.classList.remove("show");
+  const title = $("#upTitle").value.trim();
+  const desc = $("#upDesc").value.trim();
+  const classId = $("#upClass").value;
+  const subjectId = $("#upSubject").value;
+
+  if (!title) return showModalError("Title is required.");
+  if (!classId) return showModalError("Select a class.");
+  if (!subjectId) return showModalError("Select a subject.");
+  if (!pendingFile) return showModalError("Choose a file to upload.");
+
+  submitUpload.disabled = true;
+  submitUpload.textContent = "Uploading…";
+
+  try {
+    const ext = pendingFile.name.split(".").pop().toLowerCase();
+    const safeName = pendingFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = `${currentUser.id}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+
+    const { error: upErr } = await sb.storage.from("papers").upload(path, pendingFile, {
+      contentType: pendingFile.type || "application/octet-stream",
+      upsert: false
+    });
+    if (upErr) throw new Error(upErr.message);
+
+    const { data: pub } = sb.storage.from("papers").getPublicUrl(path);
+
+    const { error: insErr } = await sb.from("papers").insert({
+      user_id: currentUser.id,
+      title,
+      description: desc || null,
+      class_id: classId,
+      subject_id: subjectId,
+      file_url: pub.publicUrl,
+      file_name: safeName,
+      file_size: pendingFile.size
+    });
+    if (insErr) throw new Error(insErr.message);
+
+    // update prefs
+    await sb.from("profiles").update({
+      preferred_class_id: classId,
+      preferred_subject_id: subjectId
+    }).eq("id", currentUser.id);
+
+    toast("Paper uploaded ✓");
+    closeUploadModal();
+    resetAndReload();
+  } catch (e) {
+    console.error(e);
+    showModalError(e.message || "Upload failed. Try again.");
+    submitUpload.disabled = false;
+    submitUpload.textContent = "Upload";
+  }
+});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+(async function boot() {
+  try {
+    await initAuth();
+    await loadOptions();
+    await loadMore();
+  } catch (e) {
+    console.warn("boot", e);
+  }
+})();
+</script>
+</body>
+</html>
