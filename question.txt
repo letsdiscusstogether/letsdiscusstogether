@@ -52,5 +52,7 @@ classes.html
 subjects.html
 manage-papers.html
 manage-questions.html
-.
-use constant sb and await sb instead of supabase and thus give me the sql to create tables and storage buckets with rls and policies for the above structure and then the html pages[one by one in the next responses]one file should possess its own css and js. my subabase url and anon are 
+. and thus give me the sql to create tables and storage buckets with rls and policies for the above structure and then the html pages[one by one in the next responses]one file should possess its own css and js. my subabase url and anon are const SUPABASE_URL = "https://gqpxnjttwsxlbzogbria.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcHhuanR0d3N4bGJ6b2dicmlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1OTc0MDYsImV4cCI6MjExMTE3MzQwNn0.erHEfORvQSXWKl6e8knkaPA7N5h2kQXmq-kl0hNXvos";
+
+// ===========
