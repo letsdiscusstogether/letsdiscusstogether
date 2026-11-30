@@ -33,4 +33,8 @@ there should be use of cookies.
 3. ADD QUESTION.HTML
 FOR a question, the user should first select the subject to which the question belongs and the class. there should be an addition o a picture[optional] and text question[ optional when a pcture is used].
 and the post button.
-4.
+4.DISCUSSION-ROOM.HTML
+this isthe hat interface where users shall share answers[discuss] using text and also allowing addition of pictures, emojis and voice notes. it should load only information required on the screen as the user scrolls.
+there  should be a responders profile link icon on the left of every answer and and a like button on the right of every answer to allow users like answers.
+on the top tab there should be view question and share button and the lower tab the message requirements.
+
