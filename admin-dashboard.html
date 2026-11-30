@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0f172a" />
+<title>Admin Dashboard — Lets Discuss Together</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #0b1220;
+    --bg-2: #121a2b;
+    --card: #172236;
+    --primary: #3b82f6;
+    --primary-2: #2563eb;
+    --text: #e6edf7;
+    --muted: #93a4bd;
+    --border: #22304a;
+    --danger: #ef4444;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --purple: #8b5cf6;
+  }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 40px;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* ========== TOP BAR ========== */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(11,18,32,.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .back-btn {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--bg-2); border: 1px solid var(--border);
+    color: var(--text); font-size: 18px;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .topbar h1 {
+    font-size: 17px; font-weight: 800; letter-spacing: -.3px;
+    flex: 1;
+  }
+  .topbar .admin-badge {
+    font-size: 10px; font-weight: 700;
+    padding: 4px 9px; border-radius: 999px;
+    background: linear-gradient(135deg, var(--purple), var(--primary));
+    color: #fff;
+    letter-spacing: .3px; text-transform: uppercase;
+  }
+
+  /* ========== WRAP ========== */
+  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 14px 40px; }
+
+  /* ========== WELCOME ========== */
+  .welcome {
+    background: linear-gradient(135deg, rgba(139,92,246,.18), rgba(59,130,246,.12));
+    border: 1px solid rgba(139,92,246,.35);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .welcome h2 { font-size: 19px; font-weight: 800; letter-spacing: -.3px; }
+  .welcome p { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+  .welcome .email {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--muted);
+    background: rgba(0,0,0,.25);
+    padding: 4px 10px; border-radius: 999px;
+    margin-top: 10px;
+  }
+
+  /* ========== STATS GRID ========== */
+  .stats-grid {
+    display: grid; gap: 12px;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 24px;
+  }
+  @media (min-width: 560px) {
+    .stats-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card .icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: grid; place-items: center;
+    font-size: 18px;
+  }
+  .stat-card .num {
+    font-size: 24px; font-weight: 800; letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .stat-card .lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .stat-card .skel {
+    height: 24px; width: 60px; border-radius: 6px;
+    background: linear-gradient(90deg, var(--bg-2) 0%, var(--border) 50%, var(--bg-2) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+  }
+  @keyframes shimmer { 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }
+
+  .stat-card.users .icon { background: rgba(59,130,246,.15); color: #93c5fd; }
+  .stat-card.questions .icon { background: rgba(139,92,246,.15); color: #c4b5fd; }
+  .stat-card.answers .icon { background: rgba(16,185,129,.15); color: #6ee7b7; }
+  .stat-card.papers .icon { background: rgba(245,158,11,.15); color: #fcd34d; }
+
+  /* ========== SECTION ========== */
+  .section-title {
+    font-size: 14px; font-weight: 800; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+    color: var(--muted);
+    text-transform: uppercase; letter-spacing: .6px;
+  }
+  .section-title::before {
+    content: ""; width: 4px; height: 14px;
+    background: var(--primary); border-radius: 4px;
+  }
+
+  /* ========== QUICK ACTIONS ========== */
+  .actions-grid {
+    display: grid; gap: 10px;
+    grid-template-columns: 1fr;
+    margin-bottom: 24px;
+  }
+  @media (min-width: 560px) {
+    .actions-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .action-card {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    transition: transform .08s, border-color .15s;
+  }
+  .action-card:hover { border-color: var(--primary); }
+  .action-card:active { transform: scale(.99); }
+  .action-card .ic {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: grid; place-items: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .action-card .body { flex: 1; min-width: 0; }
+  .action-card .body h3 { font-size: 14.5px; font-weight: 700; }
+  .action-card .body p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .action-card .arrow { color: var(--muted); font-size: 18px; }
+
+  .action-card.users .ic { background: rgba(59,130,246,.15); color: #93c5fd; }
+  .action-card.classes .ic { background: rgba(139,92,246,.15); color: #c4b5fd; }
+  .action-card.subjects .ic { background: rgba(16,185,129,.15); color: #6ee7b7; }
+  .action-card.questions .ic { background: rgba(245,158,11,.15); color: #fcd34d; }
+  .action-card.papers .ic { background: rgba(239,68,68,.15); color: #fca5a5; }
+
+  /* ========== RECENT ACTIVITY ========== */
+  .activity-list {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 4px 0;
+    margin-bottom: 24px;
+  }
+  .activity-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+  }
+  .activity-row:last-child { border-bottom: none; }
+  .activity-row .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--primary); flex-shrink: 0;
+  }
+  .activity-row .txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .activity-row .txt b { font-weight: 700; }
+  .activity-row .time { color: var(--muted); font-size: 12px; flex-shrink: 0; }
+  .activity-empty {
+    padding: 24px; text-align: center; color: var(--muted); font-size: 13.5px;
+  }
+
+  /* ========== SIGN OUT ========== */
+  .signout-btn {
+    display: block; width: 100%;
+    padding: 12px; margin-top: 8px;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--danger); border-radius: 12px;
+    font-weight: 700; font-size: 14px;
+  }
+
+  /* ========== TOAST ========== */
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+    background: #1e293b; color: #fff;
+    padding: 10px 18px; border-radius: 10px;
+    font-size: 14px; z-index: 1000;
+    box-shadow: 0 8px 20px rgba(0,0,0,.4);
+  }
+
+  /* ========== LOADING STATE ========== */
+  #loadingState {
+    padding: 60px 20px; text-align: center; color: var(--muted);
+  }
+  .spinner {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 3px solid var(--border); border-top-color: var(--primary);
+    animation: spin .8s linear infinite;
+    margin: 0 auto 14px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ========== ACCESS DENIED ========== */
+  .denied {
+    padding: 60px 20px; text-align: center;
+    max-width: 400px; margin: 0 auto;
+  }
+  .denied .emoji { font-size: 52px; margin-bottom: 14px; }
+  .denied h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+  .denied p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+  .denied a {
+    display: inline-block;
+    padding: 12px 22px; border-radius: 12px;
+    background: var(--primary); color: #fff;
+    font-weight: 700; font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== TOP BAR ========== -->
+<header class="topbar">
+  <button class="back-btn" onclick="location.href='feed.html'">←</button>
+  <h1>Admin Dashboard</h1>
+  <span class="admin-badge">Admin</span>
+</header>
+
+<!-- ========== LOADING ========== -->
+<div id="loadingState">
+  <div class="spinner"></div>
+  <p>Verifying admin access…</p>
+</div>
+
+<!-- ========== MAIN ========== -->
+<main class="wrap" id="mainContent" style="display:none">
+
+  <!-- WELCOME -->
+  <section class="welcome">
+    <h2 id="welcomeName">Welcome back</h2>
+    <p>You have full access to manage the platform.</p>
+    <div class="email" id="welcomeEmail">…</div>
+  </section>
+
+  <!-- STATS -->
+  <section>
+    <div class="section-title">Overview</div>
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card users">
+        <div class="icon">👥</div>
+        <div class="num" id="statUsers"><div class="skel"></div></div>
+        <div class="lbl">Users</div>
+      </div>
+      <div class="stat-card questions">
+        <div class="icon">❓</div>
+        <div class="num" id="statQuestions"><div class="skel"></div></div>
+        <div class="lbl">Questions</div>
+      </div>
+      <div class="stat-card answers">
+        <div class="icon">💬</div>
+        <div class="num" id="statAnswers"><div class="skel"></div></div>
+        <div class="lbl">Answers</div>
+      </div>
+      <div class="stat-card papers">
+        <div class="icon">📚</div>
+        <div class="num" id="statPapers"><div class="skel"></div></div>
+        <div class="lbl">Papers</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK ACTIONS -->
+  <section>
+    <div class="section-title">Manage</div>
+    <div class="actions-grid">
+      <a href="users.html" class="action-card users">
+        <div class="ic">👥</div>
+        <div class="body">
+          <h3>Users</h3>
+          <p>View, promote, or remove accounts</p>
+        </div>
+        <span class="arrow">›</span>
+      </a>
+      <a href="classes.html" class="action-card classes">
+        <div class="ic">🏫</div>
+        <div class="body">
+          <h3>Classes</h3>
+          <p>Add or remove class levels</p>
+        </div>
+        <span class="arrow">›</span>
+      </a>
+      <a href="subjects.html" class="action-card subjects">
+        <div class="ic">📖</div>
+        <div class="body">
+          <h3>Subjects</h3>
+          <p>Manage subject list for filters</p>
+        </div>
+        <span class="arrow">›</span>
+      </a>
+      <a href="manage-questions.html" class="action-card questions">
+        <div class="ic">❓</div>
+        <div class="body">
+          <h3>Questions</h3>
+          <p>Moderate and delete questions</p>
+        </div>
+        <span class="arrow">›</span>
+      </a>
+      <a href="manage-papers.html" class="action-card papers">
+        <div class="ic">📄</div>
+        <div class="body">
+          <h3>Papers</h3>
+          <p>Moderate uploaded papers</p>
+        </div>
+        <span class="arrow">›</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- RECENT ACTIVITY -->
+  <section>
+    <div class="section-title">Recent Questions</div>
+    <div class="activity-list" id="activityList">
+      <div class="activity-empty">Loading…</div>
+    </div>
+  </section>
+
+  <!-- SIGN OUT -->
+  <button class="signout-btn" id="signOutBtn">Sign Out</button>
+
+</main>
+
+<!-- ========== ACCESS DENIED ========== -->
+<div class="denied" id="deniedState" style="display:none">
+  <div class="emoji">🔒</div>
+  <h2>Access Denied</h2>
+  <p>You don't have admin privileges to view this page.</p>
+  <a href="feed.html">Back to Feed</a>
+</div>
+
+<!-- ========== SUPABASE ========== -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============================================================
+   SUPABASE
+   ============================================================ */
+const SUPABASE_URL = "https://gqpxnjttwsxlbzogbria.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcHhuanR0d3N4bGJ6b2dicmlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1OTc0MDYsImV4cCI6MjExMTE3MzQwNn0.erHEfORvQSXWKl6e8knkaPA7N5h2kQXmq-kl0hNXvos";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true }
+});
+
+/* ============================================================
+   ELEMENTS
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const loadingState = $("#loadingState");
+const mainContent = $("#mainContent");
+const deniedState = $("#deniedState");
+const welcomeName = $("#welcomeName");
+const welcomeEmail = $("#welcomeEmail");
+const statUsers = $("#statUsers");
+const statQuestions = $("#statQuestions");
+const statAnswers = $("#statAnswers");
+const statPapers = $("#statPapers");
+const activityList = $("#activityList");
+
+let currentUser = null;
+let currentProfile = null;
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function escapeHtml(s) {
+  if (!s) return "";
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[c]));
+}
+function timeAgo(iso) {
+  const s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s/60) + "m ago";
+  if (s < 86400) return Math.floor(s/3600) + "h ago";
+  if (s < 7*86400) return Math.floor(s/86400) + "d ago";
+  return new Date(iso).toLocaleDateString();
+}
+
+/* ============================================================
+   AUTH + ADMIN CHECK
+   ============================================================ */
+async function initAuth() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session?.user) {
+    location.replace("login.html");
+    throw new Error("not-auth");
+  }
+  currentUser = session.user;
+
+  const { data: prof, error } = await sb
+    .from("profiles")
+    .select("*")
+    .eq("id", currentUser.id)
+    .single();
+
+  if (error || !prof) {
+    showDenied();
+    throw new Error("no-profile");
+  }
+  currentProfile = prof;
+
+  if (!prof.is_admin) {
+    showDenied();
+    throw new Error("not-admin");
+  }
+}
+
+function showDenied() {
+  loadingState.style.display = "none";
+  mainContent.style.display = "none";
+  deniedState.style.display = "block";
+}
+
+function showMain() {
+  loadingState.style.display = "none";
+  mainContent.style.display = "block";
+  deniedState.style.display = "none";
+}
+
+/* ============================================================
+   WELCOME
+   ============================================================ */
+function renderWelcome() {
+  const name = currentProfile.full_name?.trim();
+  welcomeName.textContent = name ? `Welcome, ${name.split(" ")[0]}` : "Welcome, Admin";
+  welcomeEmail.textContent = `✉ ${currentUser.email}`;
+}
+
+/* ============================================================
+   STATS
+   ============================================================ */
+async function loadStats() {
+  const [u, q, a, p] = await Promise.all([
+    sb.from("profiles").select("id", { count: "exact", head: true }),
+    sb.from("questions").select("id", { count: "exact", head: true }),
+    sb.from("answers").select("id", { count: "exact", head: true }),
+    sb.from("papers").select("id", { count: "exact", head: true })
+  ]);
+
+  statUsers.textContent = (u.count ?? 0).toLocaleString();
+  statQuestions.textContent = (q.count ?? 0).toLocaleString();
+  statAnswers.textContent = (a.count ?? 0).toLocaleString();
+  statPapers.textContent = (p.count ?? 0).toLocaleString();
+}
+
+/* ============================================================
+   RECENT QUESTIONS
+   ============================================================ */
+async function loadRecentQuestions() {
+  const { data, error } = await sb
+    .from("questions")
+    .select(`
+      id, text_content, image_url, created_at,
+      profiles:user_id ( full_name )
+    `)
+    .order("created_at", { ascending: false })
+    .limit(6);
+
+  if (error || !data || data.length === 0) {
+    activityList.innerHTML = `<div class="activity-empty">No questions posted yet.</div>`;
+    return;
+  }
+
+  activityList.innerHTML = data.map(q => {
+    const who = q.profiles?.full_name || "Anonymous";
+    const preview = q.text_content
+      ? q.text_content.slice(0, 60) + (q.text_content.length > 60 ? "…" : "")
+      : "📷 Image question";
+    return `
+      <a href="discussion-room.html?q=${q.id}" class="activity-row">
+        <span class="dot"></span>
+        <span class="txt"><b>${escapeHtml(who)}</b> asked: ${escapeHtml(preview)}</span>
+        <span class="time">${timeAgo(q.created_at)}</span>
+      </a>
+    `;
+  }).join("");
+}
+
+/* ============================================================
+   SIGN OUT
+   ============================================================ */
+$("#signOutBtn").addEventListener("click", async () => {
+  if (!confirm("Sign out of admin?")) return;
+  await sb.auth.signOut();
+  document.cookie = "ldt_loggedin=; path=/; max-age=0";
+  location.href = "index.html";
+});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+(async function boot() {
+  try {
+    await initAuth();
+    showMain();
+    renderWelcome();
+    await Promise.all([loadStats(), loadRecentQuestions()]);
+  } catch (e) {
+    if (e.message === "not-auth" || e.message === "not-admin" || e.message === "no-profile") return;
+    console.warn("boot", e);
+    // fallback: show denied
+    showDenied();
+  }
+})();
+</script>
+</body>
+</html>
