@@ -37,4 +37,8 @@ and the post button.
 this isthe hat interface where users shall share answers[discuss] using text and also allowing addition of pictures, emojis and voice notes. it should load only information required on the screen as the user scrolls.
 there  should be a responders profile link icon on the left of every answer and and a like button on the right of every answer to allow users like answers.
 on the top tab there should be view question and share button and the lower tab the message requirements.
+5. PROFILE.HTML
+the profile page should allow the user to add his name, school class, telephone  numbers but alloptional and it should be public but the owner only allowed to modify changes.
+it should show posts th user posted.
+there shoul also be a footer of useful links like terms of use, privacy policy and the phrase 'an akatunanura evra production'.and if one is an admin, there should be visit admin portal and if not there should be northing.
 
