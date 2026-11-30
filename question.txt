@@ -45,4 +45,12 @@ there shoul also be a footer of useful links like terms of use, privacy policy a
 this  should be a library of papers posted by users. it should allow download and use supabase storage bucket.
 6.QUESTION-DETAIL.HTML
 this should be the detail of the question and it should possess share button,  discussion room button and the question details.
-
+7. THE ADMIN PAGES
+admin-dashboard.html
+users.html
+classes.html
+subjects.html
+manage-papers.html
+manage-questions.html
+.
+use constant sb and await sb instead of supabase and thus give me the sql to create tables and storage buckets with rls and policies for the above structure and then the html pages[one by one in the next responses]one file should possess its own css and js. my subabase url and anon are 
