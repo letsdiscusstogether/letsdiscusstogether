@@ -1,0 +1,23 @@
+i would like to create a platform form students to discuss called 'letsdiscusstogether.com'.
+i would like to build the following pages.
+index.html[the landing page
+feed.html
+add-question.htnl
+discussion-room.html
+profile.html
+papers.html
+forgot-password.html
+reset-password.html
+login.html
+register.html
+questio-detail.html
+it should use supabase database and storage buckets
+1. INDEX.HTML
+the index.html should be the landing page. on to should be the name of the plat from 'lets disscuss together.com' followed by buttons of register if one is new or login if in possession of an account.
+the whole platform should be super mobile responsive.
+if a person is logged in and login details saved in browser, it should redirec to feed.html.
+after login and register buttons, there should be a description of what the platform does.
+and to ease access, a pop up should apper requesting a user to add the wedsite to home screen.
+
+2. FEED.HTML
+the feed.html should possess
