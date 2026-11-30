@@ -41,4 +41,6 @@ on the top tab there should be view question and share button and the lower tab 
 the profile page should allow the user to add his name, school class, telephone  numbers but alloptional and it should be public but the owner only allowed to modify changes.
 it should show posts th user posted.
 there shoul also be a footer of useful links like terms of use, privacy policy and the phrase 'an akatunanura evra production'.and if one is an admin, there should be visit admin portal and if not there should be northing.
+6.PAPERS.HTML
+this  should be a library of papers posted by users. it should allow download and use supabase storage bucket.
 
