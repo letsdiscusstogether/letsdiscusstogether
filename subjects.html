@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0f172a" />
+<title>Subjects — Admin</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #0b1220; --bg-2: #121a2b; --card: #172236;
+    --primary: #3b82f6; --primary-2: #2563eb;
+    --text: #e6edf7; --muted: #93a4bd; --border: #22304a;
+    --danger: #ef4444; --success: #10b981; --warning: #f59e0b; --purple: #8b5cf6;
+  }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 40px;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* TOP BAR */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(11,18,32,.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .back-btn {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--bg-2); border: 1px solid var(--border);
+    color: var(--text); font-size: 18px;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .topbar h1 { font-size: 17px; font-weight: 800; flex: 1; letter-spacing: -.3px; }
+  .admin-badge {
+    font-size: 10px; font-weight: 700;
+    padding: 4px 9px; border-radius: 999px;
+    background: linear-gradient(135deg, var(--purple), var(--primary));
+    color: #fff; letter-spacing: .3px; text-transform: uppercase;
+  }
+
+  /* WRAP */
+  .wrap { max-width: 640px; margin: 0 auto; padding: 16px 14px 40px; }
+
+  /* ADD FORM */
+  .add-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .add-card h2 {
+    font-size: 13px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .5px;
+    margin-bottom: 10px;
+  }
+  .add-row { display: flex; gap: 8px; }
+  .add-row input {
+    flex: 1;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 12px 14px;
+    font-size: 14.5px; font-family: inherit; outline: none;
+    transition: border-color .15s;
+  }
+  .add-row input:focus { border-color: var(--primary); }
+  .add-row input.error { border-color: var(--danger); }
+  .add-btn {
+    padding: 0 20px;
+    background: var(--primary); color: #fff;
+    border: none; border-radius: 10px;
+    font-weight: 700; font-size: 14px;
+    display: inline-flex; align-items: center; gap: 6px;
+    white-space: nowrap;
+    transition: background .15s;
+  }
+  .add-btn:hover { background: var(--primary-2); }
+  .add-btn:disabled { opacity: .6; cursor: not-allowed; }
+
+  .add-err {
+    color: var(--danger); font-size: 12.5px;
+    margin-top: 8px; display: none;
+  }
+  .add-err.show { display: block; }
+
+  /* LIST */
+  .list-title {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 13px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+  .list-title .count-pill {
+    font-size: 11.5px; font-weight: 700;
+    color: var(--muted);
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    padding: 3px 9px; border-radius: 999px;
+    text-transform: none; letter-spacing: 0;
+  }
+
+  .subject-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .subject-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px;
+    animation: fadeIn .2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .subject-card .icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: rgba(16,185,129,.15); color: #6ee7b7;
+    display: grid; place-items: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .subject-card .body { flex: 1; min-width: 0; }
+  .subject-card .name {
+    font-weight: 700; font-size: 15px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .subject-card .meta {
+    color: var(--muted); font-size: 12px; margin-top: 2px;
+  }
+  .subject-card .actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .mini-btn {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    display: grid; place-items: center;
+    font-size: 14px;
+    transition: background .15s, border-color .15s;
+  }
+  .mini-btn:hover { background: var(--card); border-color: var(--primary); }
+  .mini-btn.danger:hover { border-color: var(--danger); color: #fca5a5; }
+
+  /* EDIT INLINE */
+  .subject-card.editing .body { display: none; }
+  .edit-input {
+    flex: 1;
+    background: var(--bg-2);
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 9px 12px;
+    font-size: 14.5px; font-family: inherit; outline: none;
+  }
+  .edit-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .edit-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 700; font-size: 13px;
+    border: 1px solid transparent;
+  }
+  .edit-btn.save { background: var(--primary); color: #fff; }
+  .edit-btn.cancel { background: transparent; border-color: var(--border); color: var(--text); }
+  .edit-btn:disabled { opacity: .6; cursor: wait; }
+
+  /* SKELETON */
+  .skeleton {
+    background: linear-gradient(90deg, var(--bg-2) 0%, var(--card) 50%, var(--bg-2) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+    border-radius: 12px; height: 66px;
+  }
+  @keyframes shimmer { 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }
+
+  /* EMPTY */
+  .empty {
+    padding: 50px 20px; text-align: center; color: var(--muted);
+    background: var(--card); border: 1px dashed var(--border);
+    border-radius: 14px;
+  }
+  .empty .emoji { font-size: 44px; margin-bottom: 12px; }
+  .empty h3 { color: var(--text); font-size: 16px; margin-bottom: 6px; }
+
+  /* CONFIRM MODAL */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 300;
+    background: rgba(0,0,0,.65);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%; max-width: 400px;
+    padding: 20px;
+    animation: pop .2s ease;
+  }
+  @keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+  .modal h3 { font-size: 16px; margin-bottom: 10px; }
+  .modal p { color: var(--muted); font-size: 14px; margin-bottom: 18px; line-height: 1.5; }
+  .modal p b { color: var(--text); }
+  .modal-actions { display: flex; gap: 10px; }
+  .modal-actions button {
+    flex: 1; padding: 11px; border-radius: 10px;
+    font-weight: 700; font-size: 14px; border: 1px solid transparent;
+  }
+  .btn-cancel { background: transparent; border-color: var(--border); color: var(--text); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:disabled { opacity: .6; cursor: wait; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+    background: #1e293b; color: #fff;
+    padding: 10px 18px; border-radius: 10px;
+    font-size: 14px; z-index: 1000;
+    box-shadow: 0 8px 20px rgba(0,0,0,.4);
+  }
+  .toast.success { background: #065f46; }
+  .toast.error { background: #7f1d1d; }
+
+  /* LOADING */
+  #loadingState { padding: 60px 20px; text-align: center; color: var(--muted); }
+  .spinner {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 3px solid var(--border); border-top-color: var(--primary);
+    animation: spin .8s linear infinite;
+    margin: 0 auto 14px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner-sm {
+    display: inline-block; width: 14px; height: 14px;
+    border-radius: 50%; border: 2px solid rgba(255,255,255,.3);
+    border-top-color: #fff; animation: spin .7s linear infinite;
+  }
+
+  /* DENIED */
+  .denied { padding: 60px 20px; text-align: center; max-width: 400px; margin: 0 auto; }
+  .denied .emoji { font-size: 52px; margin-bottom: 14px; }
+  .denied h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+  .denied p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+  .denied a {
+    display: inline-block;
+    padding: 12px 22px; border-radius: 12px;
+    background: var(--primary); color: #fff;
+    font-weight: 700; font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <button class="back-btn" onclick="location.href='admin-dashboard.html'">←</button>
+  <h1>Subjects</h1>
+  <span class="admin-badge">Admin</span>
+</header>
+
+<!-- LOADING -->
+<div id="loadingState">
+  <div class="spinner"></div>
+  <p>Loading subjects…</p>
+</div>
+
+<!-- MAIN -->
+<main class="wrap" id="mainContent" style="display:none">
+
+  <!-- ADD FORM -->
+  <div class="add-card">
+    <h2>Add a new subject</h2>
+    <form class="add-row" id="addForm">
+      <input type="text" id="newSubjectName" placeholder="e.g. Entrepreneurship" maxlength="40" autocomplete="off" />
+      <button class="add-btn" type="submit" id="addBtn">+ Add</button>
+    </form>
+    <div class="add-err" id="addErr"></div>
+  </div>
+
+  <!-- LIST -->
+  <div class="list-title">
+    <span>All Subjects</span>
+    <span class="count-pill" id="countPill">0</span>
+  </div>
+
+  <div class="subject-list" id="subjectList">
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+  </div>
+
+</main>
+
+<!-- DENIED -->
+<div class="denied" id="deniedState" style="display:none">
+  <div class="emoji">🔒</div>
+  <h2>Access Denied</h2>
+  <p>You don't have admin privileges.</p>
+  <a href="feed.html">Back to Feed</a>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-backdrop" id="confirmBackdrop">
+  <div class="modal">
+    <h3 id="confirmTitle">Are you sure?</h3>
+    <p id="confirmBody"></p>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="confirmCancel">Cancel</button>
+      <button class="btn-danger" id="confirmOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============================================================
+   SUPABASE
+   ============================================================ */
+const SUPABASE_URL = "https://gqpxnjttwsxlbzogbria.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcHhuanR0d3N4bGJ6b2dicmlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1OTc0MDYsImV4cCI6MjExMTE3MzQwNn0.erHEfORvQSXWKl6e8knkaPA7N5h2kQXmq-kl0hNXvos";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true }
+});
+
+/* ============================================================
+   ELEMENTS
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const loadingState = $("#loadingState");
+const mainContent = $("#mainContent");
+const deniedState = $("#deniedState");
+const subjectList = $("#subjectList");
+const countPill = $("#countPill");
+const addForm = $("#addForm");
+const newSubjectName = $("#newSubjectName");
+const addBtn = $("#addBtn");
+const addErr = $("#addErr");
+const confirmBackdrop = $("#confirmBackdrop");
+const confirmTitle = $("#confirmTitle");
+const confirmBody = $("#confirmBody");
+const confirmOk = $("#confirmOk");
+const confirmCancel = $("#confirmCancel");
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let currentUser = null;
+let currentProfile = null;
+let subjects = [];
+let questionCounts = {}; // subject_id -> count
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function escapeHtml(s) {
+  if (!s) return "";
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[c]));
+}
+function toast(msg, type = "") {
+  const t = document.createElement("div");
+  t.className = "toast " + type;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2400);
+}
+
+/* ============================================================
+   AUTH
+   ============================================================ */
+async function initAuth() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session?.user) { location.replace("login.html"); throw new Error("not-auth"); }
+  currentUser = session.user;
+
+  const { data: prof } = await sb.from("profiles").select("*").eq("id", currentUser.id).single();
+  currentProfile = prof;
+  if (!prof?.is_admin) {
+    loadingState.style.display = "none";
+    deniedState.style.display = "block";
+    throw new Error("not-admin");
+  }
+}
+
+/* ============================================================
+   LOAD SUBJECTS
+   ============================================================ */
+async function loadSubjects() {
+  const { data, error } = await sb.from("subjects").select("id,name,created_at").order("name");
+  if (error) {
+    toast("Failed to load subjects", "error");
+    return;
+  }
+  subjects = data || [];
+
+  // Question counts per subject
+  const { data: qs } = await sb.from("questions").select("subject_id");
+  questionCounts = {};
+  (qs || []).forEach(q => {
+    if (q.subject_id) questionCounts[q.subject_id] = (questionCounts[q.subject_id] || 0) + 1;
+  });
+
+  render();
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function render() {
+  countPill.textContent = subjects.length;
+
+  if (subjects.length === 0) {
+    subjectList.innerHTML = `
+      <div class="empty">
+        <div class="emoji">📖</div>
+        <h3>No subjects yet</h3>
+        <p>Add your first subject above.</p>
+      </div>`;
+    return;
+  }
+
+  subjectList.innerHTML = subjects.map(s => {
+    const qCount = questionCounts[s.id] || 0;
+    return `
+      <div class="subject-card" data-id="${s.id}" data-name="${escapeHtml(s.name)}">
+        <div class="icon">📖</div>
+        <div class="body">
+          <div class="name">${escapeHtml(s.name)}</div>
+          <div class="meta">${qCount} question${qCount !== 1 ? "s" : ""}</div>
+        </div>
+        <div class="actions">
+          <button class="mini-btn" data-action="edit" title="Rename">✎</button>
+          <button class="mini-btn danger" data-action="delete" title="Delete">🗑</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* ============================================================
+   ADD SUBJECT
+   ============================================================ */
+addForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  addErr.classList.remove("show");
+  newSubjectName.classList.remove("error");
+
+  const name = newSubjectName.value.trim();
+  if (!name) {
+    addErr.textContent = "Please enter a subject name.";
+    addErr.classList.add("show");
+    newSubjectName.classList.add("error");
+    return;
+  }
+  if (name.length > 40) {
+    addErr.textContent = "Name is too long (max 40).";
+    addErr.classList.add("show");
+    return;
+  }
+  if (subjects.some(s => s.name.toLowerCase() === name.toLowerCase())) {
+    addErr.textContent = `"${name}" already exists.`;
+    addErr.classList.add("show");
+    newSubjectName.classList.add("error");
+    return;
+  }
+
+  addBtn.disabled = true;
+  addBtn.innerHTML = `<span class="spinner-sm"></span> Adding…`;
+
+  const { data, error } = await sb.from("subjects").insert({ name }).select().single();
+
+  addBtn.disabled = false;
+  addBtn.textContent = "+ Add";
+
+  if (error) {
+    addErr.textContent = error.message;
+    addErr.classList.add("show");
+    return;
+  }
+
+  subjects.push(data);
+  subjects.sort((a, b) => a.name.localeCompare(b.name));
+  newSubjectName.value = "";
+  render();
+  toast(`"${name}" added ✓`, "success");
+});
+
+/* ============================================================
+   EDIT / DELETE
+   ============================================================ */
+subjectList.addEventListener("click", async (e) => {
+  const btn = e.target.closest(".mini-btn");
+  if (!btn) return;
+  const card = btn.closest(".subject-card");
+  const id = card.dataset.id;
+  const action = btn.dataset.action;
+  const subj = subjects.find(s => s.id === id);
+  if (!subj) return;
+
+  if (action === "edit") enterEditMode(card, subj);
+  if (action === "delete") promptDelete(subj);
+});
+
+function enterEditMode(card, subj) {
+  card.classList.add("editing");
+  card.innerHTML = `
+    <div class="icon">📖</div>
+    <input class="edit-input" type="text" value="${escapeHtml(subj.name)}" maxlength="40" />
+    <div class="edit-actions">
+      <button class="edit-btn cancel" data-act="cancel">Cancel</button>
+      <button class="edit-btn save" data-act="save">Save</button>
+    </div>
+  `;
+  const input = card.querySelector(".edit-input");
+  input.focus();
+  input.select();
+
+  card.querySelector('[data-act="cancel"]').onclick = () => render();
+  card.querySelector('[data-act="save"]').onclick = async () => {
+    const newName = input.value.trim();
+    if (!newName) { toast("Name cannot be empty", "error"); return; }
+    if (newName.toLowerCase() === subj.name.toLowerCase()) { render(); return; }
+    if (subjects.some(s => s.id !== subj.id && s.name.toLowerCase() === newName.toLowerCase())) {
+      toast("Another subject has that name", "error");
+      return;
+    }
+
+    const saveBtn = card.querySelector('[data-act="save"]');
+    saveBtn.disabled = true;
+    saveBtn.innerHTML = `<span class="spinner-sm"></span>`;
+
+    const { error } = await sb.from("subjects").update({ name: newName }).eq("id", subj.id);
+    if (error) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = "Save";
+      toast("Failed: " + error.message, "error");
+      return;
+    }
+    subj.name = newName;
+    subjects.sort((a, b) => a.name.localeCompare(b.name));
+    render();
+    toast("Renamed ✓", "success");
+  };
+
+  input.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") card.querySelector('[data-act="save"]').click();
+    if (ev.key === "Escape") render();
+  });
+}
+
+function promptDelete(subj) {
+  const qCount = questionCounts[subj.id] || 0;
+  const warning = qCount > 0
+    ? `<br><br>⚠ <b>${qCount} question${qCount !== 1 ? "s" : ""}</b> currently use this subject. They will become <b>uncategorized</b> (not deleted).`
+    : "";
+  openConfirm({
+    title: `Delete "${subj.name}"?`,
+    body: `This subject will be removed from the list.${warning}`,
+    onConfirm: async () => {
+      const { error } = await sb.from("subjects").delete().eq("id", subj.id);
+      if (error) {
+        toast("Failed: " + error.message, "error");
+        return;
+      }
+      subjects = subjects.filter(s => s.id !== subj.id);
+      render();
+      toast("Subject deleted", "success");
+    }
+  });
+}
+
+/* ============================================================
+   CONFIRM MODAL
+   ============================================================ */
+let confirmCb = null;
+function openConfirm({ title, body, onConfirm }) {
+  confirmTitle.textContent = title;
+  confirmBody.innerHTML = body;
+  confirmCb = onConfirm;
+  confirmBackdrop.classList.add("show");
+}
+function closeConfirm() {
+  confirmBackdrop.classList.remove("show");
+  confirmCb = null;
+  confirmOk.disabled = false;
+  confirmOk.textContent = "Confirm";
+}
+confirmCancel.addEventListener("click", closeConfirm);
+confirmBackdrop.addEventListener("click", e => { if (e.target === confirmBackdrop) closeConfirm(); });
+confirmOk.addEventListener("click", async () => {
+  if (!confirmCb) return;
+  confirmOk.disabled = true;
+  confirmOk.textContent = "Working…";
+  try { await confirmCb(); }
+  finally { closeConfirm(); }
+});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+(async function boot() {
+  try {
+    await initAuth();
+    loadingState.style.display = "none";
+    mainContent.style.display = "block";
+    await loadSubjects();
+  } catch (e) {
+    if (e.message === "not-auth" || e.message === "not-admin") return;
+    console.warn("boot", e);
+  }
+})();
+</script>
+</body>
+</html>
