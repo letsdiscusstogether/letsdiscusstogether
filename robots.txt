@@ -1,0 +1,41 @@
+# ============================================================
+# Lets Discuss Together - robots.txt
+# ============================================================
+
+# Allow all search engines to crawl the public-facing pages
+User-agent: *
+Allow: /
+
+# ------------------------------------------------------------
+# Block Admin Pages (Never index these!)
+# ------------------------------------------------------------
+Disallow: /admin-dashboard.html
+Disallow: /users.html
+Disallow: /classes.html
+Disallow: /subjects.html
+Disallow: /manage-questions.html
+Disallow: /manage-papers.html
+
+# ------------------------------------------------------------
+# Block Authentication & Private User Pages
+# ------------------------------------------------------------
+Disallow: /login.html
+Disallow: /register.html
+Disallow: /forgot-password.html
+Disallow: /reset-password.html
+Disallow: /profile.html
+
+# ------------------------------------------------------------
+# Block Interactive / Duplicate Content Pages
+# (These are usually infinite feeds or user-generated content 
+# that you don't want Google indexing directly.)
+# ------------------------------------------------------------
+Disallow: /feed.html
+Disallow: /add-question.html
+Disallow: /discussion-room.html
+
+# ------------------------------------------------------------
+# Sitemap (Optional but recommended)
+# If you create a sitemap.xml later, point to it here.
+# ------------------------------------------------------------
+# Sitemap: https://letsdiscusstogether.github.io/letsdiscusstogether/sitemap.xml
