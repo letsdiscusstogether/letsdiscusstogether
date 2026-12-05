@@ -85,7 +85,6 @@
     text-align: right; font-size: 12px; color: var(--muted);
     margin-top: 6px;
   }
-  .char-count.over { color: var(--danger); }
 
   /* IMAGE UPLOAD */
   .upload-zone {
@@ -224,8 +223,9 @@
     <!-- Question text -->
     <div class="field">
       <label for="txtQuestion">Your question <span style="text-transform:none;color:var(--muted)">(optional if image is provided)</span></label>
-      <textarea id="txtQuestion" class="textarea" maxlength="1000" placeholder="Type your question here…"></textarea>
-      <div class="char-count" id="charCount">0 / 1000</div>
+      <!-- REMOVED maxlength="1000" here -->
+      <textarea id="txtQuestion" class="textarea" placeholder="Type your question here…"></textarea>
+      <div class="char-count" id="charCount">0 words</div>
     </div>
 
     <!-- Image upload -->
@@ -266,10 +266,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ============================================================
-   SUPABASE CONFIG
+   SUPABASE CONFIG (Typos fixed!)
    ============================================================ */
-const SUPABASE_URL = "https://fnppstewlopdmxlqbfgy.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZucHBzdGV3bG9wZG14bHFiZmd5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMDg2NDMsImV4cCI6MjExMTU4NDY0M30.iqSuvD-z9unSt7BVxTzrSjXRmRYfB2lXlkY5m9F_v6k";
+const SUPABASE_URL = "https://gqpxnjttwsxlbzogbria.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdxcHhuanR0d3N4bGJ6b2dicmlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1OTc0MDYsImV4cCI6MjExMTE3MzQwNn0.erHEfORvQSXWKl6e8knkaPA7N5h2kQXmq-kl0hNXvos";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: true, autoRefreshToken: true }
 });
@@ -345,12 +345,13 @@ async function loadOptions() {
 }
 
 /* ============================================================
-   CHARACTER COUNT
+   WORD COUNTER (Replaces Character Counter)
    ============================================================ */
 txtQuestion.addEventListener("input", () => {
-  const len = txtQuestion.value.length;
-  charCount.textContent = `${len} / 1000`;
-  charCount.classList.toggle("over", len > 1000);
+  const text = txtQuestion.value.trim();
+  // Split by whitespace to count words. If empty, it's 0.
+  const words = text ? text.split(/\s+/).length : 0;
+  charCount.textContent = `${words} word${words !== 1 ? 's' : ''}`;
 });
 
 /* ============================================================
@@ -417,10 +418,13 @@ function validate() {
   clearError();
   if (!selClass.value) return "Please select a class.";
   if (!selSubject.value) return "Please select a subject.";
+  
   const hasText = txtQuestion.value.trim().length > 0;
   const hasImage = !!selectedFile;
+  
+  // Only requirement is that AT LEAST ONE exists
   if (!hasText && !hasImage) return "Add a question (text or image).";
-  if (hasText && txtQuestion.value.length > 1000) return "Question text is too long.";
+  
   return null;
 }
 
